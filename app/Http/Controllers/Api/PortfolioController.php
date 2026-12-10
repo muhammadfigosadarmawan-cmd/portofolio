@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMessageRequest;
 use App\Http\Resources\CertificateResource;
 use App\Http\Resources\ExperienceResource;
 use App\Http\Resources\ProfileResource;
@@ -10,6 +11,7 @@ use App\Http\Resources\ProjectResource;
 use App\Http\Resources\SkillResource;
 use App\Models\Certificate;
 use App\Models\Experience;
+use App\Models\Message;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
@@ -177,6 +179,43 @@ class PortfolioController extends Controller
             'total'   => $certificates->count(),
             'data'    => CertificateResource::collection($certificates),
         ]);
+    }
+
+    /**
+     * POST /api/portfolio/messages
+     * Menerima dan memvalidasi pengiriman pesan kontak baru.
+     *
+     * @param StoreMessageRequest $request Injeksi Form Request yang otomatis tervalidasi
+     */
+    public function storeMessage(StoreMessageRequest $request): JsonResponse
+    {
+        // 1. Ambil data yang SUDAH LOLOS validasi (hanya 4 field resmi; field asing dibuang):
+        $validatedData = $request->validated();
+
+        // 2. Sanitasi ekstra: buang tag HTML berbahaya untuk mencegah serangan Stored XSS:
+        $cleanData = [
+            'sender_name'  => strip_tags($validatedData['sender_name']),
+            'sender_email' => filter_var($validatedData['sender_email'], FILTER_SANITIZE_EMAIL),
+            'subject'      => strip_tags($validatedData['subject']),
+            'body'         => strip_tags($validatedData['body']),
+        ];
+
+        // 3. Simpan ke database. Kolom 'is_read' otomatis false (default migrasi).
+        $message = Message::create($cleanData);
+
+        // 4. Respons sukses dengan HTTP Status 201 Created:
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Pesan Anda berhasil dikirim! Terima kasih telah menghubungi saya.',
+            'data'    => [
+                'id'           => $message->id,
+                'sender_name'  => $message->sender_name,
+                'sender_email' => $message->sender_email,
+                'subject'      => $message->subject,
+                'body'         => $message->body,
+                'created_at'   => $message->created_at->locale('id')->isoFormat('D MMMM Y, HH:mm'),
+            ],
+        ], 201);
     }
 
     /**

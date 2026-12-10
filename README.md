@@ -1,60 +1,144 @@
-# Portofolio Muhammad Figo Darmawan — Laravel + desain Stitch
+# Latihan 5a (BE-2a) — RESTful API GET Endpoints Portofolio
 
-Tampilan mengikuti hasil desain Stitch (dark glassmorphism + bento grid, font Plus Jakarta Sans & Inter,
-ikon Material Symbols). Stitch hanya membuat layout mobile, jadi di tablet/desktop layout-nya dilebarkan
-menjadi grid bento dengan navigasi di header (bottom nav hanya tampil di layar kecil).
+|            |                        |
+| ---------- | ---------------------- |
+| **Nama**   | Muhammad Figo Darmawan |
+| **NPM**    | 24312202               |
+| **Branch** | `Lat-5a_RestAPI_GET`   |
+| **Stack**  | Laravel + MySQL        |
 
-Folder ini adalah **overlay**: berisi file aplikasi saja, tanpa `vendor/` dan inti framework.
+## Endpoint
 
-## Cara memasang
-1. Buat project Laravel baru (PHP 8.2+ dan Composer):
-   ```bash
-   composer create-project laravel/laravel portfolio
-   ```
-2. Salin seluruh isi folder ini ke dalam folder `portfolio`, timpa jika ditanya
-   (yang tertimpa hanya `routes/web.php`).
-3. Tambahkan ke `.env`:
-   ```env
-   PORTFOLIO_EMAIL=emailkamu@gmail.com
-   PORTFOLIO_GITHUB=https://github.com/usernamekamu
-   PORTFOLIO_GITHUB_LABEL=github.com/usernamekamu
-   PORTFOLIO_LINKEDIN=https://www.linkedin.com/in/usernamekamu
-   ```
-4. Jalankan:
-   ```bash
-   php artisan migrate
-   php artisan serve
-   ```
-   Laravel 11/12 memakai SQLite secara default. Untuk MySQL ubah `DB_CONNECTION=mysql`
-   beserta `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` di `.env`.
-5. Letakkan foto di `public/images/foto-figo.jpg` (tanpa foto, tampil placeholder "FD").
+Semua endpoint bersifat **GET**, publik, dan mengembalikan JSON dengan format
+`{ "status", "message", "data" }`.
 
-## Struktur
-| Lokasi | Isi |
-|---|---|
-| `routes/web.php` | `GET /` dan `POST /kontak` (dibatasi 5x/menit) |
-| `app/Http/Controllers/` | `PortfolioController`, `ContactController` (validasi + simpan) |
-| `app/Models/ContactMessage.php`, `database/migrations/` | Tabel `contact_messages` |
-| `config/portfolio.php` | Data profil, skill, proyek, pendidikan, sertifikat |
-| `resources/views/layouts/app.blade.php` | `<head>`, font, konfigurasi Tailwind (token warna Stitch) |
-| `resources/views/components/section-heading.blade.php` | Judul section (penanda + judul + deskripsi) |
-| `resources/views/portfolio/partials/` | Satu file per section + `bottom-nav` |
-| `public/css/app.css` | Variabel tema gelap/terang, grid latar, animasi kecil |
-| `public/js/app.js` | Loader, tema, mengetik, filter proyek, navigasi aktif, kembali ke atas |
+| Endpoint                             | Fungsi                                                                                                                                                                             |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/portfolio/profile`         | Profil pemilik portofolio (404 jika belum diisi)                                                                                                                                   |
+| `GET /api/portfolio/skills`          | Semua skill, diurutkan per kategori                                                                                                                                                |
+| `GET /api/portfolio/projects`        | Daftar proyek + skill-nya. Mendukung `?featured=true`, `?category=web\|mobile\|design`, `?search=`, `?skill_id=`, `?sort=latest\|oldest\|title`, `?page=`, `?per_page=` (maks. 20) |
+| `GET /api/portfolio/projects/{slug}` | Detail satu proyek; slug tidak ada → 404 JSON                                                                                                                                      |
+| `GET /api/portfolio/experiences`     | Pendidikan & pengalaman, urut sesuai kolom `order`                                                                                                                                 |
+| `GET /api/portfolio/certificates`    | Sertifikat, tahun terbaru di atas                                                                                                                                                  |
 
-## Mengubah isi
-- Skill, proyek, timeline, sertifikat: `config/portfolio.php`.
-- Warna tema: variabel di `public/css/app.css` (`:root` untuk gelap, `:root.light` untuk terang).
-- Teks paragraf: file partial yang sesuai.
+Contoh respons `GET /api/portfolio/skills` (dipotong):
 
-## Melihat pesan masuk
-```bash
-php artisan tinker
->>> App\Models\ContactMessage::latest()->get();
+```json
+{
+    "status": "success",
+    "message": "Data skill berhasil diambil.",
+    "total": 15,
+    "data": [
+        {
+            "id": 1,
+            "name": "HTML5",
+            "category": "Frontend",
+            "icon": null,
+            "level": 75
+        }
+    ]
+}
 ```
 
-## Catatan
-- Tailwind, Google Fonts, dan Material Symbols dimuat dari CDN, jadi perlu internet.
-- Isi dari Stitch yang tidak ada di data aslimu (angka "12+ proyek", sertifikat Dicoding/DTS beserta ID,
-  tahun 2022/2023, persentase skill 80-88%, Instagram, email contoh) sengaja tidak dipakai.
-  Isi tetap dari data portofolio sebelumnya.
+Struktur kode: `routes/api.php` → `Api/PortfolioController` → `Http/Resources/*Resource`
+(Resource menentukan field yang tampil, jadi `created_at`/`updated_at` tidak bocor).
+
+## Catatan skema database
+
+Tabel berasal dari Latihan 4b (`profiles`, `skills`, `projects`, `experiences`, `certificates`).
+Untuk Latihan 5a ditambahkan lewat migrasi baru: kolom `slug` dan `is_featured` pada `projects`
+(untuk `/projects/{slug}` dan filter unggulan), tabel pivot `project_skill` (relasi many-to-many
+proyek-skill), dan kolom `year` pada `certificates` dibuat boleh kosong.
+Nama kolom tabel dipetakan ke nama field API oleh API Resource, misalnya `profiles.full_name` → `name`,
+`profiles.headline` → `title`, `experiences.institution` → `organization`, `certificates.name` → `title`.
+
+## Pengujian (Postman / Thunder Client)
+
+> Tempel screenshot hasil pengujianmu sendiri di bawah ini. Koleksi siap pakai ada di
+> `docs/Lat-5a.postman_collection.json`.
+
+| No  | Endpoint                                 | Status | Screenshot                                      |
+| :-: | ---------------------------------------- | :----: | ----------------------------------------------- |
+|  1  | `/api/portfolio/profile`                 |  200   | `![profile](docs/img/01-profile.png)`           |
+|  2  | `/api/portfolio/skills`                  |  200   | `![skills](docs/img/02-skills.png)`             |
+|  3  | `/api/portfolio/projects`                |  200   | `![projects](docs/img/03-projects.png)`         |
+|  4  | `/api/portfolio/projects/{slug valid}`   |  200   | `![detail](docs/img/04-detail.png)`             |
+|  5  | `/api/portfolio/projects/slug-tidak-ada` |  404   | `![404](docs/img/05-404.png)`                   |
+|  6  | `/api/portfolio/experiences`             |  200   | `![experiences](docs/img/06-experiences.png)`   |
+|  7  | `/api/portfolio/certificates`            |  200   | `![certificates](docs/img/07-certificates.png)` |
+|  8  | Halaman `/` dengan panel API Status      |   —    | `![panel](docs/img/08-panel.png)`               |
+
+## Penjelasan konsep
+
+### N+1 Query Problem
+
+> _Draf — tulis ulang dengan kata-katamu sendiri sebelum dikumpulkan._
+
+N+1 terjadi saat aplikasi mengambil N data induk dengan 1 query, lalu mengambil data
+relasinya satu per satu dengan N query tambahan. Contoh: 10 proyek yang masing-masing
+menampilkan daftar skill-nya akan menjalankan 1 + 10 = 11 query. Dengan 100 proyek jadi 101 query,
+sehingga API makin lambat seiring data bertambah.
+
+Solusinya **eager loading**: `Project::with('skills')->get()`. Laravel hanya menjalankan 2 query
+(satu untuk `projects`, satu untuk `skills` via tabel pivot `project_skill` memakai `WHERE ... IN (...)`)
+berapa pun jumlah proyeknya. Pada `PortfolioController`, `projects()` dan `projectDetail()` memakai `with('skills')`.
+
+### Perbedaan routing API Laravel 10 vs 11
+
+> _Draf — tulis ulang dengan kata-katamu sendiri sebelum dikumpulkan._
+
+- **Laravel 10:** `routes/api.php` sudah ada sejak instalasi dan didaftarkan otomatis
+  (lewat `RouteServiceProvider` / `app/Http/Kernel.php`), jadi langsung bisa dipakai.
+- **Laravel 11 (slim skeleton):** `routes/api.php` tidak dibuat secara default. Harus menjalankan
+  `php artisan install:api`, yang membuat `routes/api.php`, mendaftarkannya di `bootstrap/app.php`
+  (`api: __DIR__.'/../routes/api.php'`), memasang Laravel Sanctum, dan menjalankan migrasinya.
+
+## Cara menjalankan
+
+```bash
+php artisan migrate
+php artisan db:seed --class=PortfolioSeeder
+php artisan serve
+```
+
+
+## Latihan 5b (BE-2b) — RESTful API POST & Validasi
+
+| | |
+|---|---|
+| **Nama / NPM** | Muhammad Figo Darmawan / 24312202 |
+| **Branch** | `Lat-5b_RestAPI_POST` |
+
+### Endpoint
+`POST /api/portfolio/messages` — mengirim pesan dari formulir kontak. Dibatasi **5 request/menit per IP**
+(`throttle:5,1`); lebih dari itu dijawab `429 Too Many Requests`.
+
+Body JSON (semua wajib):
+
+| Field | Aturan |
+|---|---|
+| `sender_name` | string, 3–100 karakter |
+| `sender_email` | email valid (`rfc,dns`), maks. 255 karakter |
+| `subject` | string, 3–150 karakter |
+| `body` | string, 10–2000 karakter |
+
+| Hasil | Status | Isi respons |
+|---|:--:|---|
+| Berhasil | `201 Created` | `status: success`, `data` berisi `id` pesan baru dan `created_at` terformat |
+| Validasi gagal | `422 Unprocessable Entity` | `status: error`, `errors` per field (Bahasa Indonesia) |
+| Terlalu banyak request | `429 Too Many Requests` | dari middleware throttle |
+
+### Struktur kode
+- `app/Http/Requests/StoreMessageRequest.php` — aturan validasi, pesan Indonesia, respons 422 selalu JSON.
+- `app/Http/Controllers/Api/PortfolioController.php` → `storeMessage()` — memakai `validated()`, `strip_tags()` (anti Stored XSS), `Message::create()`, respons 201.
+- `app/Models/Message.php` — `$fillable` hanya 4 kolom; `is_read` tidak boleh diisi dari luar (mass assignment).
+- `database/migrations/*_create_messages_table.php` — tabel `messages`.
+
+### Bukti pengujian
+> Tempel screenshot milikmu sendiri. Koleksi siap pakai: `docs/Lat-5b.postman_collection.json`.
+
+| No | Skenario | Status | Screenshot |
+|:--:|---|:--:|---|
+| 1 | Data salah / kosong | 422 | `![422](docs/img/5b-01-422.png)` |
+| 2 | Data valid | 201 | `![201](docs/img/5b-02-201.png)` |
+| 3 | Baris baru di tabel `messages` (`is_read = 0`) | — | `![db](docs/img/5b-03-database.png)` |

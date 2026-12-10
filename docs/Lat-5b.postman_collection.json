@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "Lat-5b RestAPI POST — Pesan Kontak",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. POST data salah -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', function () { pm.response.to.have.status(422); });",
+              "pm.test('Ada key errors', function () { var j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j).to.have.property('errors'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender_name\": \"Al\",\n  \"sender_email\": \"bukan-alamat-email\",\n  \"subject\": \"\",\n  \"body\": \"pendek\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/messages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "messages"
+          ]
+        },
+        "description": "Unhappy path. BUKTI 1."
+      }
+    },
+    {
+      "name": "2. POST data valid -> 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Ada id pesan baru', function () { var j = pm.response.json(); pm.expect(j.status).to.eql('success'); pm.expect(j.data).to.have.property('id'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender_name\": \"Budi Santoso\",\n  \"sender_email\": \"budi.santoso@gmail.com\",\n  \"subject\": \"Tawaran Wawancara Kerja Web Developer\",\n  \"body\": \"Halo, kami telah mereview website portofolio Anda dan sangat terkesan dengan proyek-proyek Laravel yang Anda bangun. Apakah ada waktu luang untuk berdiskusi minggu ini?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/messages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "messages"
+          ]
+        },
+        "description": "Happy path. BUKTI 2. Domain email harus punya DNS aktif (rule email:rfc,dns), pakai domain nyata seperti gmail.com."
+      }
+    },
+    {
+      "name": "3. POST body kosong {} -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/messages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "messages"
+          ]
+        },
+        "description": "Audit Langkah 3 modul."
+      }
+    },
+    {
+      "name": "4. Mass assignment: sisipkan is_read & role -> tetap 201, is_read=0",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Respons tidak memuat role/is_read', function () { var d = pm.response.json().data; pm.expect(d).to.not.have.property('role'); pm.expect(d).to.not.have.property('is_read'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender_name\": \"Penguji Keamanan\",\n  \"sender_email\": \"penguji@gmail.com\",\n  \"subject\": \"Uji mass assignment\",\n  \"body\": \"Field is_read dan role harus dibuang dan tidak masuk database.\",\n  \"is_read\": true,\n  \"role\": \"admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/messages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "messages"
+          ]
+        },
+        "description": "Setelah Send, cek tabel messages: is_read harus 0 (false) dan tidak ada kolom role."
+      }
+    },
+    {
+      "name": "5. Stored XSS di-strip -> 201, tag HTML hilang",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Tidak ada tag HTML', function () { var d = pm.response.json().data; pm.expect(d.body).to.not.include('<script>'); pm.expect(d.subject).to.not.include('<script>'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender_name\": \"<b>Hacker</b> Uji\",\n  \"sender_email\": \"xss@gmail.com\",\n  \"subject\": \"<script>alert(1)</script>Judul\",\n  \"body\": \"<script>fetch('https://x.test')</script> isi pesan yang cukup panjang\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/messages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "messages"
+          ]
+        },
+        "description": "strip_tags() membuang tag <script>/<b>."
+      }
+    }
+  ]
+}
