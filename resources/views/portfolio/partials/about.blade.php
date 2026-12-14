@@ -1,7 +1,4 @@
 <!-- ABOUT -->
-@php
-  $techCount = collect($skills)->pluck('tags')->flatten(1)->pluck('label')->unique()->count();
-@endphp
 <section id="tentang" class="py-space-xl lg:py-space-2xl">
   <x-section-heading kicker="01 / TENTANG SAYA" title="Mengembangkan ide menjadi pengalaman digital." class="mb-space-md" />
 
@@ -15,11 +12,11 @@
 
     <div class="order-3 lg:order-2 lg:col-span-5 grid grid-cols-2 gap-space-sm content-start">
       <div class="p-space-md rounded-2xl bg-surface-container-high flex flex-col">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-tertiary">{{ count($projects) }}</span>
+        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-tertiary"><span id="stat-projects">–</span></span>
         <span class="font-label-code text-[11px] uppercase tracking-wider text-on-surface-variant mt-1">Proyek Pilihan</span>
       </div>
       <div class="p-space-md rounded-2xl bg-surface-container-high flex flex-col">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-transparent bg-clip-text bg-gradient-to-r from-tertiary to-secondary">{{ $techCount }}</span>
+        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-transparent bg-clip-text bg-gradient-to-r from-tertiary to-secondary"><span id="stat-tech">–</span></span>
         <span class="font-label-code text-[11px] uppercase tracking-wider text-on-surface-variant mt-1">Teknologi &amp; Tools</span>
       </div>
       <div class="p-space-md rounded-2xl bg-surface-container-high flex flex-col">
@@ -27,7 +24,7 @@
         <span class="font-label-code text-[11px] uppercase tracking-wider text-on-surface-variant mt-1">Informatika UTI</span>
       </div>
       <div class="p-space-md rounded-2xl bg-surface-container-high flex flex-col">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary">{{ count($skills) }}</span>
+        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary"><span id="stat-categories">–</span></span>
         <span class="font-label-code text-[11px] uppercase tracking-wider text-on-surface-variant mt-1">Kategori Keahlian</span>
       </div>
     </div>

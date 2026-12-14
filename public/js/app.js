@@ -76,22 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(tick, 1400);
   }
 
-  /* ---------- Filter proyek ---------- */
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const projectItems = document.querySelectorAll(".project-item");
-  const ON = ["bg-primary-container", "text-on-primary"];
-  const OFF = ["bg-surface-container", "text-on-surface-variant"];
-  filterBtns.forEach((btn) => btn.addEventListener("click", () => {
-    filterBtns.forEach((b) => { b.classList.remove(...ON); b.classList.add(...OFF); b.setAttribute("aria-pressed", "false"); });
-    btn.classList.remove(...OFF);
-    btn.classList.add(...ON);
-    btn.setAttribute("aria-pressed", "true");
-    const cat = btn.dataset.category;
-    projectItems.forEach((item) => {
-      item.style.display = (cat === "all" || item.dataset.cat === cat) ? "flex" : "none";
-    });
-  }));
-
   /* ---------- Navigasi aktif sesuai section ---------- */
   const navLinks = document.querySelectorAll("[data-nav]");
   const sections = document.querySelectorAll("main section[id]");
@@ -112,17 +96,4 @@ document.addEventListener("DOMContentLoaded", () => {
   const updateTop = () => { if (backToTop) backToTop.classList.toggle("show", window.scrollY > 500); };
   window.addEventListener("scroll", updateTop, { passive: true });
   updateTop();
-
-  /* ---------- Form kontak: status kirim ---------- */
-  const form = $("portfolio-contact-form");
-  const submitBtn = $("form-submit-btn");
-  if (form && submitBtn) form.addEventListener("submit", () => {
-    submitBtn.setAttribute("aria-busy", "true");
-    const label = submitBtn.querySelector("span");
-    if (label) label.textContent = "Mengirim...";
-  });
-
-  /* Setelah kirim form, pastikan pesan status terlihat. */
-  const feedback = $("form-feedback");
-  if (feedback) feedback.scrollIntoView({ block: "center" });
 });

@@ -19,6 +19,15 @@
 
   @include('portfolio.partials.bottom-nav')
 
+  {{-- Konfigurasi untuk public/js/portfolio.js (Fetch API) --}}
+  <script>
+    window.PORTFOLIO_CONFIG = {
+      apiBase: @json(url('/api')),
+      githubUser: @json($profile['github_username'] ?? '')
+    };
+  </script>
+  <script src="{{ asset('js/portfolio.js') }}" defer></script>
+
   @if (config('portfolio.show_api_status'))
     @include('portfolio.partials.api-status')
   @endif
