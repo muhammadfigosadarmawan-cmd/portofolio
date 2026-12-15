@@ -1,0 +1,312 @@
+{
+  "info": {
+    "name": "Lat-5a RestAPI GET — Portofolio",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Profil utama",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "profile"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Daftar skill",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/skills",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "skills"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Daftar proyek",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/projects",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "projects"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3b. Proyek unggulan + search",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/projects?featured=true&search=laravel&per_page=6",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "projects"
+          ],
+          "query": [
+            {
+              "key": "featured",
+              "value": "true"
+            },
+            {
+              "key": "search",
+              "value": "laravel"
+            },
+            {
+              "key": "per_page",
+              "value": "6"
+            }
+          ]
+        },
+        "description": "Fitur lanjutan F-2: filter, search, paginasi."
+      }
+    },
+    {
+      "name": "4. Detail proyek (slug valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/projects/tukangin-aplikasi-layanan-jasa",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "projects",
+            "tukangin-aplikasi-layanan-jasa"
+          ]
+        },
+        "description": "Ganti slug sesuai hasil: App\\Models\\Project::pluck('slug')"
+      }
+    },
+    {
+      "name": "5. Detail proyek (slug tidak ada) -> 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/projects/proyek-yang-tidak-ada",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "projects",
+            "proyek-yang-tidak-ada"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Daftar pengalaman",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/experiences",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "experiences"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Daftar sertifikat",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Amplop JSON konsisten', function () { var j = pm.response.json(); pm.expect(j).to.have.property('status'); pm.expect(j).to.have.property('message'); pm.expect(j).to.have.property('data'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/certificates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "certificates"
+          ]
+        }
+      }
+    }
+  ]
+}
