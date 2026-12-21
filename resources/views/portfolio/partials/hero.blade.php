@@ -38,6 +38,9 @@
         <a href="{{ $profile['linkedin'] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors font-label-code text-[12px]"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_pin</span><span>LinkedIn</span></a>
         <a href="mailto:{{ $profile['email'] }}" class="flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors font-label-code text-[12px]"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">mail</span><span>Email</span></a>
       </div>
+
+      <!-- Statistik GitHub (diisi dari api.github.com oleh portfolio.js) -->
+      <div id="github-stats-container" class="mt-space-md flex justify-center lg:justify-start" aria-live="polite"></div>
     </div>
 
     <!-- Jendela profil -->

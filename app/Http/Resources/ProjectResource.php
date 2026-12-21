@@ -20,7 +20,10 @@ class ProjectResource extends JsonResource
             'tech_stack'    => $this->tech_stack
                 ? array_values(array_filter(array_map('trim', explode(',', $this->tech_stack))))
                 : [],
-            'thumbnail_url' => $this->thumbnail ? asset('images/' . $this->thumbnail) : null,
+            // thumbnail boleh berupa URL absolut (https://...) atau nama file di public/images/.
+            'thumbnail_url' => $this->thumbnail
+                ? (preg_match('#^https?://#i', $this->thumbnail) ? $this->thumbnail : asset('images/' . $this->thumbnail))
+                : null,
             'demo_url'      => $this->demo_url,
             'repo_url'      => $this->repo_url,
             'is_featured'   => (bool) $this->is_featured,
