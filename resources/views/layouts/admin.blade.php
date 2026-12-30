@@ -1,3 +1,7 @@
+@php
+  // true bila aset sudah dibangun (npm run build) atau `npm run dev` sedang berjalan.
+  $viteReady = file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot'));
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>

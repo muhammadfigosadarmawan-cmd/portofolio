@@ -27,8 +27,4 @@
     };
   </script>
   <script src="{{ asset('js/portfolio.js') }}" defer></script>
-
-  @if (config('portfolio.show_api_status'))
-    @include('portfolio.partials.api-status')
-  @endif
 @endsection

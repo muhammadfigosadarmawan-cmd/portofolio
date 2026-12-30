@@ -1,3 +1,7 @@
+@php
+  // true bila aset sudah dibangun (npm run build) atau `npm run dev` sedang berjalan.
+  $viteReady = file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot'));
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,7 +13,11 @@
   <title>@yield('title', 'Muhammad Figo Darmawan | Portfolio')</title>
 
   @include('layouts.partials.head-assets')
-  <script src="{{ asset('js/app.js') }}" defer></script>
+  @if ($viteReady)
+    @vite(['public/js/app.js'])
+  @else
+    <script src="{{ asset('js/app.js') }}" defer></script>
+  @endif
   <noscript><style>#intro-loader{display:none!important}</style></noscript>
 </head>
 <body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen relative selection:bg-primary-container selection:text-on-primary-container">

@@ -59,8 +59,10 @@
             <span class="inline-flex items-center gap-1 py-1 px-2.5 rounded-full bg-surface-container-highest text-tertiary font-label-code text-[11px] font-semibold shadow-sm">⚡ Code &amp; Design</span>
           </div>
           <div class="relative w-full aspect-square max-w-[280px] lg:max-w-[320px] rounded-xl overflow-hidden bg-surface-container-highest flex items-center justify-center group">
-            <img id="profile-photo" src="{{ asset('images/foto-figo.jpg') }}" alt="Foto profil {{ $profile['name'] }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-            <div id="profile-placeholder" class="hidden absolute inset-0 flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary-container/30 to-tertiary-container/20">
+            @if (file_exists(public_path('images/foto-figo.jpg')))
+            <img id="profile-photo" width="640" height="640" src="{{ asset('images/foto-figo.jpg') }}" alt="Foto profil {{ $profile['name'] }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            @endif
+            <div id="profile-placeholder" class="{{ file_exists(public_path('images/foto-figo.jpg')) ? 'hidden' : 'flex' }} absolute inset-0 flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary-container/30 to-tertiary-container/20">
               <span class="font-display-hero text-[56px] leading-none font-extrabold bg-gradient-to-br from-primary to-tertiary bg-clip-text text-transparent">FD</span>
               <span class="font-label-code text-[11px] tracking-widest uppercase text-on-surface-variant">Informatics Student</span>
             </div>

@@ -1,0 +1,45 @@
+name: CI - Build & Verifikasi
+
+on:
+  push:
+    branches: [ "main", "Lat-8_Deployment" ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Pasang dependensi PHP
+        run: |
+          composer validate --no-check-publish
+          composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Cek sintaks PHP
+        run: find app routes database config -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Cek rute aplikasi
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan route:list
+
+      - name: Build aset (Vite + Tailwind)
+        run: |
+          npm ci
+          npm run build
+          test -f public/build/manifest.json
+
+      - name: Build image Docker
+        run: docker build -t portofolio:ci .

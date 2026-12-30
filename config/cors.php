@@ -7,9 +7,12 @@ return [
 
     'allowed_methods' => ['*'],
 
-    // Development: '*'. Production: isi domain frontend lewat .env, contoh
-    //   CORS_ALLOWED_ORIGINS=https://portofolio-anda.com,http://localhost:5173
-    'allowed_origins' => array_map('trim', explode(',', env('CORS_ALLOWED_ORIGINS', '*'))),
+    // Development: '*'. Produksi: hanya domain sendiri (APP_URL), kecuali diisi CORS_ALLOWED_ORIGINS
+    // (dipisah koma). Frontend satu domain dengan API tetap bisa mengakses tanpa CORS.
+    'allowed_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+        'CORS_ALLOWED_ORIGINS',
+        env('APP_ENV') === 'production' ? env('APP_URL', '') : '*'
+    ))))),
 
     'allowed_origins_patterns' => [],
 

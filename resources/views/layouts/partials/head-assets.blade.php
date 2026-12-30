@@ -8,6 +8,11 @@
     /* Terapkan tema tersimpan sebelum halaman tampil (hindari kedip). */
     try { if (localStorage.getItem('figo-theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}
   </script>
+  @if ($viteReady ?? false)
+    {{-- Produksi: CSS hasil kompilasi & minify Vite (public/build) --}}
+    @vite(['resources/css/app.css'])
+  @else
+    {{-- Fallback bila belum menjalankan `npm run build`: Tailwind CDN (hanya untuk pengembangan) --}}
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -77,3 +82,4 @@
       }
     };
   </script>
+  @endif
